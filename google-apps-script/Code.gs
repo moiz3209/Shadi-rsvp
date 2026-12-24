@@ -4,6 +4,7 @@
 
 const RESPONSES_SHEET = "Responses";
 const GUESTLIST_SHEET = "GuestList";
+const SETTINGS_SHEET = "Settings";
 
 function normalizeName_(name) {
   return String(name || "")
@@ -29,7 +30,14 @@ function getOrCreateSheets_() {
     guestSheet.setFrozenRows(1);
   }
 
-  return { respSheet, guestSheet };
+  let settingsSheet = ss.getSheetByName(SETTINGS_SHEET);
+  if (!settingsSheet) {
+    settingsSheet = ss.insertSheet(SETTINGS_SHEET);
+    settingsSheet.appendRow(["Key", "Value"]);
+    settingsSheet.setFrozenRows(1);
+  }
+
+  return { respSheet, guestSheet, settingsSheet };
 }
 
 function readGuestList_(guestSheet) {
@@ -39,6 +47,19 @@ function readGuestList_(guestSheet) {
   return values
     .map((r) => String(r[0] || "").trim())
     .filter((n) => n.length > 0);
+}
+
+function readSettings_(settingsSheet) {
+  const lastRow = settingsSheet.getLastRow();
+  if (lastRow < 2) return {};
+  const values = settingsSheet.getRange(2, 1, lastRow - 1, 2).getValues();
+  const out = {};
+  values.forEach((r) => {
+    const k = String(r[0] || "").trim();
+    const v = String(r[1] || "").trim();
+    if (k && v) out[k] = v;
+  });
+  return out;
 }
 
 function readResponses_(respSheet) {
@@ -66,15 +87,19 @@ function jsonResponse_(obj) {
 
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || "dashboard";
-  const { respSheet, guestSheet } = getOrCreateSheets_();
+  const { respSheet, guestSheet, settingsSheet } = getOrCreateSheets_();
 
   if (action === "guestList") {
-    return jsonResponse_({ guestList: readGuestList_(guestSheet) });
+    return jsonResponse_({
+      guestList: readGuestList_(guestSheet),
+      settings: readSettings_(settingsSheet)
+    });
   }
 
   return jsonResponse_({
     guestList: readGuestList_(guestSheet),
-    responses: readResponses_(respSheet)
+    responses: readResponses_(respSheet),
+    settings: readSettings_(settingsSheet)
   });
 }
 
@@ -84,7 +109,20 @@ function doPost(e) {
 
   try {
     const body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
-    const { respSheet, guestSheet } = getOrCreateSheets_();
+    const { respSheet, guestSheet, settingsSheet } = getOrCreateSheets_();
+
+    if (body.action === "saveSettings") {
+      const incoming = body.settings && typeof body.settings === "object" ? body.settings : {};
+      const rows = Object.keys(incoming)
+        .filter((k) => String(incoming[k] || "").trim().length > 0)
+        .map((k) => [k, String(incoming[k]).trim()]);
+      settingsSheet.clearContents();
+      settingsSheet.appendRow(["Key", "Value"]);
+      if (rows.length > 0) {
+        settingsSheet.getRange(2, 1, rows.length, 2).setValues(rows);
+      }
+      return jsonResponse_({ ok: true, count: rows.length });
+    }
 
     if (body.action === "saveGuestList") {
       const incoming = Array.isArray(body.guestList) ? body.guestList : [];

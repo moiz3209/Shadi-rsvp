@@ -5,6 +5,7 @@
   const PIN_SESSION_KEY = "shadi_dash_unlocked_v1";
   const LOCAL_RESPONSES_KEY = "shadi_rsvp_local_responses_v1";
   const LOCAL_GUESTLIST_KEY = "shadi_rsvp_local_guestlist_v1";
+  const LOCAL_COPY_KEY = "shadi_rsvp_local_copy_v1";
 
   // Elements
   const pinGate = document.getElementById("pin-gate");
@@ -511,6 +512,86 @@
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  });
+
+  // Wording Editor Modal
+  const wordingDialog = document.getElementById("wording-dialog");
+  const openWordingBtn = document.getElementById("open-wording-btn");
+  const closeWordingBtn = document.getElementById("close-wording-btn");
+  const wordingForm = document.getElementById("wording-form");
+  const resetWordingBtn = document.getElementById("reset-wording-btn");
+  const saveWordingBtn = document.getElementById("save-wording-btn");
+  const WORDING_KEYS = [
+    "coupleTitle",
+    "kicker",
+    "dateText",
+    "timeText",
+    "venueText",
+    "countsLegend",
+    "mardoLabel",
+    "bairoLabel",
+    "confirmBtn",
+    "declineBtn",
+    "calendarBtnText"
+  ];
+
+  function getActiveWording() {
+    const base = { ...(cfg.COPY || {}) };
+    try {
+      const local = JSON.parse(localStorage.getItem(LOCAL_COPY_KEY) || "null");
+      if (local && typeof local === "object") return { ...base, ...local };
+    } catch {
+      // ignore
+    }
+    return base;
+  }
+
+  function populateWordingInputs(copyObj) {
+    WORDING_KEYS.forEach((key) => {
+      const el = document.getElementById(`w-${key}`);
+      if (el) el.value = copyObj[key] || "";
+    });
+  }
+
+  openWordingBtn.addEventListener("click", () => {
+    populateWordingInputs(getActiveWording());
+    wordingDialog.showModal();
+  });
+
+  closeWordingBtn.addEventListener("click", () => wordingDialog.close());
+
+  resetWordingBtn.addEventListener("click", () => {
+    populateWordingInputs(cfg.COPY || {});
+  });
+
+  wordingForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const updated = {};
+    WORDING_KEYS.forEach((key) => {
+      const el = document.getElementById(`w-${key}`);
+      if (el && el.value.trim()) updated[key] = el.value.trim();
+    });
+
+    saveWordingBtn.disabled = true;
+    saveWordingBtn.textContent = "Saving...";
+    try {
+      localStorage.setItem(LOCAL_COPY_KEY, JSON.stringify(updated));
+      if (API_URL) {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "saveSettings", settings: updated })
+        });
+        if (!res.ok) throw new Error("Failed");
+      }
+      wordingDialog.close();
+      showDashStatus("Saved RSVP form wording updates.");
+    } catch {
+      showDashStatus("Saved locally, but could not sync wording to Google Sheets.", true);
+    } finally {
+      saveWordingBtn.disabled = false;
+      saveWordingBtn.textContent = "Save Wording";
+    }
   });
 
   // Auto-unlock if already unlocked in this tab session

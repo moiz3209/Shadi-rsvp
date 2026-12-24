@@ -68,6 +68,7 @@
 
         <div class="dash-actions">
           <button type="button" id="open-guestlist-btn" class="btn btn-outline">Upload / Paste Guest List</button>
+          <button type="button" id="open-wording-btn" class="btn btn-outline">Edit Wording</button>
           <button type="button" id="refresh-btn" class="btn btn-outline">Refresh</button>
           <button type="button" id="export-csv-btn" class="btn btn-outline">Export CSV</button>
           <button type="button" id="lock-btn" class="btn btn-outline">Lock</button>
@@ -226,6 +227,76 @@
       <div class="dialog-actions">
         <button type="button" id="edit-decline-btn" class="btn btn-outline">Mark Imkan nathi</button>
         <button type="submit" id="save-edit-btn" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edit Wording Dialog -->
+  <dialog id="wording-dialog" aria-labelledby="wording-dialog-title">
+    <div class="dialog-header">
+      <h1 id="wording-dialog-title" class="dialog-title">Edit RSVP Form Wording</h1>
+      <button type="button" id="close-wording-btn" class="dialog-close" aria-label="Close">✕</button>
+    </div>
+
+    <form id="wording-form" class="rsvp-form">
+      <p class="field-hint">
+        Customize the text shown on the RSVP form. Changes apply immediately for guests (and you can also edit defaults in <code>config.js</code>).
+      </p>
+
+      <div class="field-group">
+        <label for="w-coupleTitle" class="field-label">Main Heading</label>
+        <input type="text" id="w-coupleTitle" class="text-input">
+      </div>
+      <div class="field-group">
+        <label for="w-kicker" class="field-label">Subtitle / Kicker</label>
+        <input type="text" id="w-kicker" class="text-input">
+      </div>
+      <div class="stepper-grid">
+        <div class="field-group">
+          <label for="w-dateText" class="field-label">Date</label>
+          <input type="text" id="w-dateText" class="text-input">
+        </div>
+        <div class="field-group">
+          <label for="w-timeText" class="field-label">Time</label>
+          <input type="text" id="w-timeText" class="text-input">
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="w-venueText" class="field-label">Venue</label>
+        <input type="text" id="w-venueText" class="text-input">
+      </div>
+      <div class="field-group">
+        <label for="w-countsLegend" class="field-label">Guest Count Question</label>
+        <input type="text" id="w-countsLegend" class="text-input">
+      </div>
+      <div class="stepper-grid">
+        <div class="field-group">
+          <label for="w-mardoLabel" class="field-label">Mardo Label</label>
+          <input type="text" id="w-mardoLabel" class="text-input">
+        </div>
+        <div class="field-group">
+          <label for="w-bairoLabel" class="field-label">Bairo Label</label>
+          <input type="text" id="w-bairoLabel" class="text-input">
+        </div>
+      </div>
+      <div class="stepper-grid">
+        <div class="field-group">
+          <label for="w-confirmBtn" class="field-label">Confirm Button</label>
+          <input type="text" id="w-confirmBtn" class="text-input">
+        </div>
+        <div class="field-group">
+          <label for="w-declineBtn" class="field-label">Decline Button</label>
+          <input type="text" id="w-declineBtn" class="text-input">
+        </div>
+      </div>
+      <div class="field-group">
+        <label for="w-calendarBtnText" class="field-label">Google Calendar Button</label>
+        <input type="text" id="w-calendarBtnText" class="text-input">
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="reset-wording-btn" class="btn btn-outline">Reset Defaults</button>
+        <button type="submit" id="save-wording-btn" class="btn btn-primary">Save Wording</button>
       </div>
     </form>
   </dialog>

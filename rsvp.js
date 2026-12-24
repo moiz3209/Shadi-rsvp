@@ -2,6 +2,17 @@
   const cfg = window.SHADI_CONFIG || {};
   const API_URL = (cfg.APPS_SCRIPT_URL || "").trim();
   const LOCAL_STORAGE_KEY = "shadi_rsvp_local_responses_v1";
+  const LOCAL_COPY_KEY = "shadi_rsvp_local_copy_v1";
+
+  let activeCopy = { ...(cfg.COPY || {}) };
+  try {
+    const localOverrides = JSON.parse(localStorage.getItem(LOCAL_COPY_KEY) || "null");
+    if (localOverrides && typeof localOverrides === "object") {
+      activeCopy = { ...activeCopy, ...localOverrides };
+    }
+  } catch {
+    // ignore malformed localStorage
+  }
 
   const form = document.getElementById("rsvp-form");
   const nameInput = document.getElementById("guest-name");
@@ -20,11 +31,31 @@
   const confirmHeading = document.getElementById("confirm-heading");
   const confirmMessage = document.getElementById("confirm-message");
   const confirmSummary = document.getElementById("confirm-summary");
+  const addCalendarBtn = document.getElementById("add-calendar-btn");
   const editResponseBtn = document.getElementById("edit-response-btn");
 
   const inviteDialog = document.getElementById("invite-dialog");
   const openInviteBtn = document.getElementById("open-invite-btn");
   const closeInviteBtn = document.getElementById("close-invite-btn");
+
+  function applyCopy(copyObj) {
+    activeCopy = { ...activeCopy, ...copyObj };
+    if (activeCopy.pageTitle) document.title = activeCopy.pageTitle;
+    document.querySelectorAll("[data-copy]").forEach((el) => {
+      const key = el.getAttribute("data-copy");
+      if (key && activeCopy[key] !== undefined) {
+        el.textContent = activeCopy[key];
+      }
+    });
+    document.querySelectorAll("[data-copy-placeholder]").forEach((el) => {
+      const key = el.getAttribute("data-copy-placeholder");
+      if (key && activeCopy[key] !== undefined) {
+        el.setAttribute("placeholder", activeCopy[key]);
+      }
+    });
+  }
+
+  applyCopy(activeCopy);
 
   // Invite modal controls
   openInviteBtn.addEventListener("click", () => inviteDialog.showModal());
@@ -39,13 +70,16 @@
     if (outside) inviteDialog.close();
   });
 
-  // Load guest list suggestions if already populated in Google Sheets
-  async function loadGuestSuggestions() {
+  // Load guest list suggestions & any live wording overrides from Google Sheets
+  async function loadRemoteInit() {
     if (!API_URL) return;
     try {
       const res = await fetch(`${API_URL}?action=guestList`, { method: "GET" });
       if (!res.ok) return;
       const data = await res.json();
+      if (data.settings && typeof data.settings === "object") {
+        applyCopy(data.settings);
+      }
       const names = Array.isArray(data.guestList) ? data.guestList : [];
       if (names.length > 0) {
         suggestionsList.innerHTML = "";
@@ -54,11 +88,34 @@
           opt.value = n;
           suggestionsList.appendChild(opt);
         });
-        nameHint.textContent = "Start typing your name and select from the suggestions if listed.";
+        nameHint.textContent =
+          activeCopy.nameHintSuggestions ||
+          "Start typing your name and select from the suggestions if listed.";
       }
     } catch {
       // Silently ignore if offline or not yet configured; free-text input still works smoothly.
     }
+  }
+
+  function buildGoogleCalendarUrl(payload) {
+    const cal = cfg.CALENDAR || {};
+    const title = cal.title || `${activeCopy.coupleTitle || "Shadi"} — Jaman`;
+    const start = cal.startLocal || "20261231T200000";
+    const end = cal.endLocal || "20261231T230000";
+    const tz = cal.timeZone || "Asia/Kolkata";
+    const location = activeCopy.venueText || cal.location || "";
+    const rsvpLine = `RSVP for ${payload.name}: ${payload.mardo} ${activeCopy.mardoLabel || "Mardo"}, ${payload.bairo} ${activeCopy.bairoLabel || "Bairo"}.`;
+    const details = cal.details ? `${cal.details}\n\n${rsvpLine}` : rsvpLine;
+
+    const params = new URLSearchParams({
+      action: "TEMPLATE",
+      text: title,
+      dates: `${start}/${end}`,
+      ctz: tz,
+      location,
+      details
+    });
+    return `https://calendar.google.com/calendar/render?${params.toString()}`;
   }
 
   function parseCount(inputEl) {
@@ -124,7 +181,7 @@
   function setBusy(busy) {
     submitBtn.disabled = busy;
     declineBtn.disabled = busy;
-    submitBtn.textContent = busy ? "Saving..." : "Confirm Attendance";
+    submitBtn.textContent = busy ? "Saving..." : (activeCopy.confirmBtn || "Confirm Attendance");
   }
 
   function saveLocallyFallback(payload) {
@@ -158,7 +215,7 @@
     const bairo = isDecline ? 0 : parseCount(bairoInput);
 
     if (!isDecline && mardo + bairo === 0) {
-      countError.textContent = 'Please add at least 1 Mardo or Bairo, or tap "Imkan nathi" below.';
+      countError.textContent = `Please add at least 1 ${activeCopy.mardoLabel || "Mardo"} or ${activeCopy.bairoLabel || "Bairo"}, or tap "${activeCopy.declineBtn || "Imkan nathi"}" below.`;
       mardoInput.focus();
       return;
     }
@@ -184,11 +241,10 @@
         const result = await res.json();
         if (result.error) throw new Error(result.error);
       } else {
-        // Local preview mode before Apps Script URL is configured
         saveLocallyFallback(payload);
       }
       renderConfirmation(payload);
-    } catch (err) {
+    } catch {
       showStatus("Could not save right now. Please check your internet and try again.", true);
     } finally {
       setBusy(false);
@@ -203,17 +259,28 @@
     confirmBadge.textContent = isDeclined ? "—" : "✓";
     confirmBadge.classList.toggle("confirmation-badge--declined", isDeclined);
 
-    confirmHeading.textContent = isDeclined ? "Response Noted" : "JazakAllah Khair!";
+    confirmHeading.textContent = isDeclined
+      ? (activeCopy.declinedHeading || "Response Noted")
+      : (activeCopy.thankYouHeading || "JazakAllah Khair!");
     confirmMessage.textContent = isDeclined
-      ? "Thank you for letting us know (Imkan nathi)."
-      : "We look forward to welcoming you and your family.";
+      ? (activeCopy.declinedMessage || "Thank you for letting us know (Imkan nathi).")
+      : (activeCopy.thankYouMessage || "We look forward to welcoming you and your family.");
+
+    if (isDeclined) {
+      addCalendarBtn.hidden = true;
+      addCalendarBtn.href = "#";
+    } else {
+      addCalendarBtn.hidden = false;
+      addCalendarBtn.href = buildGoogleCalendarUrl(payload);
+      addCalendarBtn.textContent = activeCopy.calendarBtnText || "Add to Google Calendar";
+    }
 
     confirmSummary.innerHTML = "";
     const rows = [
       ["Name", payload.name],
-      ["Status", isDeclined ? "Imkan nathi" : "Attending"],
-      ["Mardo", String(payload.mardo)],
-      ["Bairo", String(payload.bairo)]
+      ["Status", isDeclined ? (activeCopy.declineBtn || "Imkan nathi") : "Attending"],
+      [activeCopy.mardoLabel || "Mardo", String(payload.mardo)],
+      [activeCopy.bairoLabel || "Bairo", String(payload.bairo)]
     ];
     rows.forEach(([label, val]) => {
       const div = document.createElement("div");
@@ -241,5 +308,5 @@
     nameInput.focus();
   });
 
-  loadGuestSuggestions();
+  loadRemoteInit();
 })();

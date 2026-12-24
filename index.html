@@ -22,17 +22,17 @@
   <main class="page-shell">
     <section class="card" aria-labelledby="page-title">
       <header class="invite-header">
-        <p class="bismillah-mark" aria-hidden="true">٧٨٦</p>
-        <p class="invite-kicker">Shadi Invitation &amp; RSVP</p>
-        <h1 id="page-title" class="invite-title">Sakina &amp; Mohammed</h1>
+        <p class="bismillah-mark" aria-hidden="true" data-copy="bismillahMark">٧٨٦</p>
+        <p class="invite-kicker" data-copy="kicker">Shadi Invitation &amp; RSVP</p>
+        <h1 id="page-title" class="invite-title" data-copy="coupleTitle">Sakina &amp; Mohammed</h1>
 
         <div class="invite-meta">
-          <div><strong>Date:</strong> Thursday, 31 Dec 2026 (23 Rajab 1448H)</div>
-          <div><strong>Time:</strong> 8:00 PM</div>
-          <div><strong>Venue:</strong> Hadiqate Mufaddal, 1st Floor, Front Side (Begumwadi)</div>
+          <div><strong>Date:</strong> <span data-copy="dateText">Thursday, 31 Dec 2026 (23 Rajab 1448H)</span></div>
+          <div><strong>Time:</strong> <span data-copy="timeText">8:00 PM</span></div>
+          <div><strong>Venue:</strong> <span data-copy="venueText">Hadiqate Mufaddal, 1st Floor, Front Side (Begumwadi)</span></div>
         </div>
 
-        <button type="button" id="open-invite-btn" class="invite-card-trigger">
+        <button type="button" id="open-invite-btn" class="invite-card-trigger" data-copy="viewInviteBtn">
           View Invitation Card
         </button>
       </header>
@@ -42,7 +42,7 @@
       <form id="rsvp-form" class="rsvp-form" novalidate>
         <div class="field-group">
           <label for="guest-name" class="field-label">
-            Your Name <span aria-hidden="true">*</span>
+            <span data-copy="nameLabel">Your Name</span> <span aria-hidden="true">*</span>
           </label>
           <input
             type="text"
@@ -56,18 +56,19 @@
             list="guest-suggestions"
             aria-describedby="name-hint name-error"
             placeholder="Enter your full name"
+            data-copy-placeholder="namePlaceholder"
           >
           <datalist id="guest-suggestions"></datalist>
-          <p id="name-hint" class="field-hint">Please enter the invitee / household name.</p>
+          <p id="name-hint" class="field-hint" data-copy="nameHint">Please enter the invitee / household name.</p>
           <p id="name-error" class="field-error" aria-live="polite"></p>
         </div>
 
         <fieldset class="count-fieldset">
-          <legend>How many will attend from your house?</legend>
+          <legend data-copy="countsLegend">How many will attend from your house?</legend>
           <div class="stepper-grid">
             <div class="stepper-card">
-              <label for="mardo-count" class="stepper-label">Mardo</label>
-              <span class="stepper-sub">Men / Gents</span>
+              <label for="mardo-count" class="stepper-label" data-copy="mardoLabel">Mardo</label>
+              <span class="stepper-sub" data-copy="mardoSub">Men / Gents</span>
               <div class="stepper-controls">
                 <button type="button" class="stepper-btn" data-target="mardo-count" data-step="-1" aria-label="Decrease Mardo count">−</button>
                 <input
@@ -85,8 +86,8 @@
             </div>
 
             <div class="stepper-card">
-              <label for="bairo-count" class="stepper-label">Bairo</label>
-              <span class="stepper-sub">Women / Ladies</span>
+              <label for="bairo-count" class="stepper-label" data-copy="bairoLabel">Bairo</label>
+              <span class="stepper-sub" data-copy="bairoSub">Women / Ladies</span>
               <div class="stepper-controls">
                 <button type="button" class="stepper-btn" data-target="bairo-count" data-step="-1" aria-label="Decrease Bairo count">−</button>
                 <input
@@ -107,13 +108,13 @@
         </fieldset>
 
         <div class="btn-stack">
-          <button type="submit" id="submit-btn" class="btn btn-primary">
+          <button type="submit" id="submit-btn" class="btn btn-primary" data-copy="confirmBtn">
             Confirm Attendance
           </button>
 
           <button type="button" id="decline-btn" class="btn btn-secondary">
-            <span>Imkan nathi</span>
-            <span class="btn-secondary-sub">Unable to attend (0 Mardo, 0 Bairo)</span>
+            <span data-copy="declineBtn">Imkan nathi</span>
+            <span class="btn-secondary-sub" data-copy="declineBtnSub">Unable to attend (0 Mardo, 0 Bairo)</span>
           </button>
         </div>
       </form>
@@ -125,9 +126,23 @@
 
         <div id="confirm-summary" class="confirmation-summary"></div>
 
-        <button type="button" id="edit-response-btn" class="btn btn-outline">
-          Update Response
-        </button>
+        <div class="btn-stack" style="width: 100%;">
+          <a
+            id="add-calendar-btn"
+            class="btn btn-primary"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden
+            data-copy="calendarBtnText"
+          >
+            Add to Google Calendar
+          </a>
+
+          <button type="button" id="edit-response-btn" class="btn btn-outline" data-copy="updateResponseBtn">
+            Update Response
+          </button>
+        </div>
       </section>
     </section>
 
