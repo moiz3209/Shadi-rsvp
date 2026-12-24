@@ -3,6 +3,7 @@
 window.SHADI_CONFIG = {
   APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwL5qdYkW76x1aYrfpehLu4mph-F8pI60LzAenl93Mth5WV9HD4iaFPpnSDOGcGfKA/exec",
   DASHBOARD_PIN: "sakina1448",
+  EXPECTED_INVITES: 130,
 
   // All visible front-end wording (can also be overridden from the Host Dashboard)
   COPY: {

@@ -227,17 +227,17 @@
     });
 
     const respondedCount = attendingCount + declinedCount;
-    const totalHouseholds = state.mergedRows.length;
+    const expectedTarget = Number(cfg.EXPECTED_INVITES) || 0;
+    const hasGuestList = state.guestList.length > 0;
+    const totalHouseholds = hasGuestList ? state.mergedRows.length : Math.max(expectedTarget, respondedCount);
+    const effectivePending = hasGuestList ? pendingCount : Math.max(0, totalHouseholds - respondedCount);
 
     kpiMardo.textContent = String(totalMardo);
     kpiBairo.textContent = String(totalBairo);
     kpiTotal.textContent = String(totalMardo + totalBairo);
     kpiResponded.textContent =
-      state.guestList.length > 0 ? `${respondedCount} / ${totalHouseholds}` : String(respondedCount);
-    kpiRespondedSub.textContent =
-      state.guestList.length > 0
-        ? `${pendingCount} pending`
-        : "Upload guest list to track pending";
+      totalHouseholds > 0 ? `${respondedCount} / ${totalHouseholds}` : String(respondedCount);
+    kpiRespondedSub.textContent = `${effectivePending} pending`;
 
     const denom = totalHouseholds > 0 ? totalHouseholds : 1;
     const pctAttending = (attendingCount / denom) * 100;
@@ -253,9 +253,9 @@
 
     legAttending.textContent = String(attendingCount);
     legDeclined.textContent = String(declinedCount);
-    legPending.textContent = String(pendingCount);
+    legPending.textContent = String(effectivePending);
 
-    countAll.textContent = String(totalHouseholds);
+    countAll.textContent = String(state.mergedRows.length);
     countPending.textContent = String(pendingCount);
     countAttending.textContent = String(attendingCount);
     countDeclined.textContent = String(declinedCount);
