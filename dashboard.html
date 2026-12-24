@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Host Dashboard — Sakina &amp; Mohammed Shadi RSVP</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236e1d2a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='32' fill='%23fbf7f2'%3E786%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="PIN-protected RSVP dashboard for Sakina &amp; Mohammed Shadi.">
+  <meta name="robots" content="noindex, nofollow">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page-shell page-shell--wide">
+    <!-- PIN Lock Screen -->
+    <section id="pin-gate" class="card pin-gate" aria-labelledby="pin-title">
+      <h1 id="pin-title" class="dialog-title">Host Dashboard</h1>
+      <p class="field-hint">Enter the dashboard PIN to view guest responses and totals.</p>
+
+      <form id="pin-form" class="rsvp-form" style="margin-block-start: 1rem;" novalidate>
+        <div class="field-group">
+          <label for="pin-input" class="field-label">Dashboard PIN</label>
+          <div class="password-row">
+            <input
+              type="password"
+              id="pin-input"
+              name="pin"
+              class="text-input"
+              autocomplete="current-password"
+              required
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="Enter PIN"
+              aria-describedby="pin-error"
+            >
+            <button
+              type="button"
+              id="toggle-pin-btn"
+              class="btn btn-outline"
+              aria-pressed="false"
+              aria-label="Show PIN"
+            >
+              Show
+            </button>
+          </div>
+          <p id="pin-error" class="field-error" aria-live="polite"></p>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Unlock Dashboard</button>
+      </form>
+
+      <footer class="page-footer">
+        <a href="index.html">Back to RSVP Form</a>
+      </footer>
+    </section>
+
+    <!-- Main Dashboard -->
+    <section id="dashboard-main" hidden aria-labelledby="dash-heading">
+      <header class="dash-topbar">
+        <div>
+          <h1 id="dash-heading" class="dash-title">Sakina &amp; Mohammed — RSVP Dashboard</h1>
+          <p class="dash-subtitle">Thu, 31 Dec 2026 · 8:00 PM · Hadiqate Mufaddal (Begumwadi)</p>
+        </div>
+
+        <div class="dash-actions">
+          <button type="button" id="open-guestlist-btn" class="btn btn-outline">Upload / Paste Guest List</button>
+          <button type="button" id="refresh-btn" class="btn btn-outline">Refresh</button>
+          <button type="button" id="export-csv-btn" class="btn btn-outline">Export CSV</button>
+          <button type="button" id="lock-btn" class="btn btn-outline">Lock</button>
+        </div>
+      </header>
+
+      <div id="setup-banner" class="status-banner status-banner--warn" hidden style="margin-block-end: 1rem;">
+        <strong>Local Preview Mode:</strong> Google Sheets is not connected yet. Follow <code>README.md</code> to paste your Apps Script URL into <code>config.js</code>. You can still upload a guest list here to test tallying locally.
+      </div>
+
+      <div id="dash-status" class="status-banner visually-hidden" role="status" aria-live="polite" style="margin-block-end: 1rem;"></div>
+
+      <!-- KPI Summary -->
+      <section class="kpi-grid" aria-label="Attendance totals">
+        <article class="kpi-card">
+          <h2 class="kpi-label">Total Mardo</h2>
+          <p id="kpi-mardo" class="kpi-value">0</p>
+          <p class="kpi-sub">Men attending</p>
+        </article>
+        <article class="kpi-card">
+          <h2 class="kpi-label">Total Bairo</h2>
+          <p id="kpi-bairo" class="kpi-value">0</p>
+          <p class="kpi-sub">Women attending</p>
+        </article>
+        <article class="kpi-card">
+          <h2 class="kpi-label">Grand Total</h2>
+          <p id="kpi-total" class="kpi-value">0</p>
+          <p class="kpi-sub">Mardo + Bairo</p>
+        </article>
+        <article class="kpi-card">
+          <h2 class="kpi-label">Responded</h2>
+          <p id="kpi-responded" class="kpi-value">0</p>
+          <p id="kpi-responded-sub" class="kpi-sub">No guest list uploaded yet</p>
+        </article>
+      </section>
+
+      <!-- Response Progress Bar -->
+      <section class="progress-card" aria-labelledby="progress-heading">
+        <div class="progress-header">
+          <h2 id="progress-heading" class="progress-title">Response Progress</h2>
+          <span id="progress-summary" class="progress-stats">0% responded</span>
+        </div>
+        <div class="progress-track" role="img" aria-label="Response progress bar">
+          <div id="prog-attending" class="progress-seg-attending" style="width: 0%;"></div>
+          <div id="prog-declined" class="progress-seg-declined" style="width: 0%;"></div>
+        </div>
+        <div class="progress-legend">
+          <span class="legend-item"><span class="legend-dot" style="background: #2f7d52;"></span> Attending: <strong id="leg-attending">0</strong></span>
+          <span class="legend-item"><span class="legend-dot" style="background: #b8646e;"></span> Imkan nathi: <strong id="leg-declined">0</strong></span>
+          <span class="legend-item"><span class="legend-dot" style="background: #cbbba0;"></span> Pending: <strong id="leg-pending">0</strong></span>
+        </div>
+      </section>
+
+      <!-- Search & Filters -->
+      <div class="toolbar">
+        <search class="search-box">
+          <label for="guest-search" class="visually-hidden">Search guests by name</label>
+          <input
+            type="search"
+            id="guest-search"
+            class="text-input"
+            placeholder="Search name (responded or pending)..."
+            autocorrect="off"
+            autocapitalize="none"
+            spellcheck="false"
+          >
+        </search>
+
+        <div class="filter-tabs" role="group" aria-label="Filter by response status">
+          <button type="button" class="filter-tab" data-filter="all" aria-pressed="true">All (<span id="count-all">0</span>)</button>
+          <button type="button" class="filter-tab" data-filter="pending" aria-pressed="false">Pending (<span id="count-pending">0</span>)</button>
+          <button type="button" class="filter-tab" data-filter="attending" aria-pressed="false">Attending (<span id="count-attending">0</span>)</button>
+          <button type="button" class="filter-tab" data-filter="declined" aria-pressed="false">Imkan nathi (<span id="count-declined">0</span>)</button>
+        </div>
+      </div>
+
+      <!-- Responsive Guest Table -->
+      <div tabindex="0" role="region" aria-labelledby="guest-table-caption" class="table-wrapper">
+        <table class="guest-table">
+          <caption id="guest-table-caption">Guest RSVP Status &amp; Headcount</caption>
+          <thead>
+            <tr>
+              <th scope="col">Name</th>
+              <th scope="col">Status</th>
+              <th scope="col">Mardo</th>
+              <th scope="col">Bairo</th>
+              <th scope="col">Total</th>
+              <th scope="col">Action</th>
+            </tr>
+          </thead>
+          <tbody id="guest-tbody"></tbody>
+        </table>
+      </div>
+
+      <footer class="page-footer">
+        <a href="index.html">Open Public RSVP Form</a>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Upload / Paste Guest List Dialog -->
+  <dialog id="guestlist-dialog" aria-labelledby="guestlist-dialog-title">
+    <div class="dialog-header">
+      <h1 id="guestlist-dialog-title" class="dialog-title">Upload / Paste Broadcast List</h1>
+      <button type="button" id="close-guestlist-btn" class="dialog-close" aria-label="Close">✕</button>
+    </div>
+
+    <form id="guestlist-form" class="rsvp-form">
+      <p class="field-hint">
+        Paste your 130 broadcast names (one per line) or upload a <code>.csv</code> / <code>.txt</code> file.
+        This tallies who hasn't responded yet and activates name suggestions on the RSVP form.
+      </p>
+
+      <div class="field-group">
+        <label for="guestlist-file" class="field-label">Upload CSV or TXT file (optional)</label>
+        <input type="file" id="guestlist-file" accept=".csv,.txt,text/csv,text/plain" class="text-input">
+      </div>
+
+      <div class="field-group">
+        <label for="guestlist-text" class="field-label">Guest Names (one per line)</label>
+        <textarea id="guestlist-text" class="textarea-input" placeholder="e.g.&#10;Shabbir Bhai Habib&#10;Khuzaima Bhai Dohadwala&#10;Mufaddal Bhai..."></textarea>
+        <p id="guestlist-count-preview" class="field-hint">0 names detected</p>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="cancel-guestlist-btn" class="btn btn-outline">Cancel</button>
+        <button type="submit" id="save-guestlist-btn" class="btn btn-primary">Save &amp; Tally</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edit / Manual RSVP Dialog -->
+  <dialog id="edit-dialog" aria-labelledby="edit-dialog-title">
+    <div class="dialog-header">
+      <h1 id="edit-dialog-title" class="dialog-title">Update Guest RSVP</h1>
+      <button type="button" id="close-edit-btn" class="dialog-close" aria-label="Close">✕</button>
+    </div>
+
+    <form id="edit-form" class="rsvp-form">
+      <div class="field-group">
+        <label for="edit-name" class="field-label">Guest Name</label>
+        <input type="text" id="edit-name" class="text-input" required>
+      </div>
+
+      <div class="stepper-grid">
+        <div class="field-group">
+          <label for="edit-mardo" class="field-label">Mardo</label>
+          <input type="text" id="edit-mardo" class="text-input" inputmode="numeric" pattern="[0-9]*" value="0">
+        </div>
+        <div class="field-group">
+          <label for="edit-bairo" class="field-label">Bairo</label>
+          <input type="text" id="edit-bairo" class="text-input" inputmode="numeric" pattern="[0-9]*" value="0">
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="edit-decline-btn" class="btn btn-outline">Mark Imkan nathi</button>
+        <button type="submit" id="save-edit-btn" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

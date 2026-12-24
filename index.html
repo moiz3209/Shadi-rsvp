@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sakina &amp; Mohammed — Shadi RSVP</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236e1d2a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Georgia,serif' font-size='32' fill='%23fbf7f2'%3E786%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="Kindly confirm your attendance (Mardo &amp; Bairo) for the Shadi of Sakina &amp; Mohammed on Thursday, 31 Dec 2026 at Hadiqate Mufaddal, Begumwadi.">
+
+  <!-- WhatsApp / Open Graph Preview -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Sakina &amp; Mohammed — Shadi RSVP">
+  <meta property="og:description" content="Thu, 31 Dec 2026 · 8:00 PM · Hadiqate Mufaddal, Begumwadi. Please tap to enter Mardo &amp; Bairo count.">
+  <meta property="og:image" content="assets/invite.jpg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page-shell">
+    <section class="card" aria-labelledby="page-title">
+      <header class="invite-header">
+        <p class="bismillah-mark" aria-hidden="true">٧٨٦</p>
+        <p class="invite-kicker">Shadi Invitation &amp; RSVP</p>
+        <h1 id="page-title" class="invite-title">Sakina &amp; Mohammed</h1>
+
+        <div class="invite-meta">
+          <div><strong>Date:</strong> Thursday, 31 Dec 2026 (23 Rajab 1448H)</div>
+          <div><strong>Time:</strong> 8:00 PM</div>
+          <div><strong>Venue:</strong> Hadiqate Mufaddal, 1st Floor, Front Side (Begumwadi)</div>
+        </div>
+
+        <button type="button" id="open-invite-btn" class="invite-card-trigger">
+          View Invitation Card
+        </button>
+      </header>
+
+      <div id="form-status" class="status-banner visually-hidden" role="status" aria-live="polite"></div>
+
+      <form id="rsvp-form" class="rsvp-form" novalidate>
+        <div class="field-group">
+          <label for="guest-name" class="field-label">
+            Your Name <span aria-hidden="true">*</span>
+          </label>
+          <input
+            type="text"
+            id="guest-name"
+            name="name"
+            class="text-input"
+            autocomplete="name"
+            required
+            maxlength="120"
+            enterkeyhint="next"
+            list="guest-suggestions"
+            aria-describedby="name-hint name-error"
+            placeholder="Enter your full name"
+          >
+          <datalist id="guest-suggestions"></datalist>
+          <p id="name-hint" class="field-hint">Please enter the invitee / household name.</p>
+          <p id="name-error" class="field-error" aria-live="polite"></p>
+        </div>
+
+        <fieldset class="count-fieldset">
+          <legend>How many will attend from your house?</legend>
+          <div class="stepper-grid">
+            <div class="stepper-card">
+              <label for="mardo-count" class="stepper-label">Mardo</label>
+              <span class="stepper-sub">Men / Gents</span>
+              <div class="stepper-controls">
+                <button type="button" class="stepper-btn" data-target="mardo-count" data-step="-1" aria-label="Decrease Mardo count">−</button>
+                <input
+                  type="text"
+                  id="mardo-count"
+                  name="mardo"
+                  class="stepper-value"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  value="0"
+                  aria-label="Mardo count"
+                >
+                <button type="button" class="stepper-btn" data-target="mardo-count" data-step="1" aria-label="Increase Mardo count">+</button>
+              </div>
+            </div>
+
+            <div class="stepper-card">
+              <label for="bairo-count" class="stepper-label">Bairo</label>
+              <span class="stepper-sub">Women / Ladies</span>
+              <div class="stepper-controls">
+                <button type="button" class="stepper-btn" data-target="bairo-count" data-step="-1" aria-label="Decrease Bairo count">−</button>
+                <input
+                  type="text"
+                  id="bairo-count"
+                  name="bairo"
+                  class="stepper-value"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  value="0"
+                  aria-label="Bairo count"
+                >
+                <button type="button" class="stepper-btn" data-target="bairo-count" data-step="1" aria-label="Increase Bairo count">+</button>
+              </div>
+            </div>
+          </div>
+          <p id="count-error" class="field-error" aria-live="polite"></p>
+        </fieldset>
+
+        <div class="btn-stack">
+          <button type="submit" id="submit-btn" class="btn btn-primary">
+            Confirm Attendance
+          </button>
+
+          <button type="button" id="decline-btn" class="btn btn-secondary">
+            <span>Imkan nathi</span>
+            <span class="btn-secondary-sub">Unable to attend (0 Mardo, 0 Bairo)</span>
+          </button>
+        </div>
+      </form>
+
+      <section id="confirmation-view" class="confirmation-card" hidden aria-labelledby="confirm-heading">
+        <div id="confirm-badge" class="confirmation-badge" aria-hidden="true">✓</div>
+        <h2 id="confirm-heading" class="dialog-title">JazakAllah Khair!</h2>
+        <p id="confirm-message" class="field-hint">Your response has been recorded.</p>
+
+        <div id="confirm-summary" class="confirmation-summary"></div>
+
+        <button type="button" id="edit-response-btn" class="btn btn-outline">
+          Update Response
+        </button>
+      </section>
+    </section>
+
+    <footer class="page-footer">
+      <a href="dashboard.html">Host Dashboard</a>
+    </footer>
+  </main>
+
+  <dialog id="invite-dialog" aria-labelledby="invite-dialog-title">
+    <div class="dialog-header">
+      <h1 id="invite-dialog-title" class="dialog-title">Invitation Card</h1>
+      <button type="button" id="close-invite-btn" class="dialog-close" aria-label="Close invitation card">✕</button>
+    </div>
+    <img src="assets/invite.jpg" alt="Shadi invitation card for Sakina and Mohammed on Thursday, 31 Dec 2026 at 8:00 PM at Hadiqate Mufaddal, Begumwadi" class="dialog-invite-img">
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="rsvp.js"></script>
+</body>
+</html>
