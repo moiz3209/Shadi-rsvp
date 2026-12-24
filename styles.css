@@ -189,6 +189,31 @@ img {
   transform: scale(0.98);
 }
 
+.invite-card-preview-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin-block-end: 0.9rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  cursor: zoom-in;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.invite-card-preview-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-card);
+}
+
+.invite-card-preview {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
 /* Form Controls */
 .rsvp-form {
   display: flex;

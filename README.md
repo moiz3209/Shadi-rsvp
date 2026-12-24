@@ -20,7 +20,7 @@ A mobile-first wedding RSVP form and PIN-protected host dashboard designed for W
 
 1. **Create a Google Sheet**:
    - Go to [Google Sheets](https://sheets.google.com) and create a new spreadsheet (e.g., `Sakina & Mohammed Shadi RSVP`).
-   - Click **Share** (top right) and add **`sahbib52@gmail.com`** as **Editor** so your father-in-law has direct access to the sheet too.
+   - Click **Share** (top right) and add **`shabib52@gmail.com`** as **Editor** so your father-in-law has direct access to the sheet too.
 2. **Add the Apps Script**:
    - In the Google Sheet, open **Extensions → Apps Script**.
    - Delete any existing code in `Code.gs` and paste the entire contents of [`google-apps-script/Code.gs`](google-apps-script/Code.gs).
